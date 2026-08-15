@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>馬路野郎 V9 - 全拖曳定位版</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{brand:'#FF6B00'}}}}</script>
+<style>*{font-family:'Noto Sans TC',sans-serif} input[type="range"]{accent-color:#FF6B00} .layout-btn{border:1px solid #e5e7eb;padding:6px 12px;border-radius:9999px;font-size:12px} .layout-btn.active{background:#FF6B00;color:#fff;border-color:#FF6B00} .pos-grid{display:grid;grid-template-columns:32px 1fr 48px;gap:6px;align-items:center}</style>
+</head>
+<body class="bg-[#F5F3EF] min-h-screen">
+<header class="px-4 py-3 bg-white border-b flex justify-between items-center">
+<div class="flex items-center gap-2"><div class="w-7 h-7 bg-[#FF6B00] text-white font-black flex items-center justify-center rounded">野</div><div><div class="font-black text-[14px]">馬路野郎 V9 全拖曳定位版</div><div class="text-[10px] text-zinc-400">左右+上下拼圖 ‧ 所有文字皆可拖曳移動+變色</div></div></div><div class="flex gap-2 items-center"><span id="saveStatus" class="text-[10px] text-emerald-600"></span><span class="text-[10px] bg-black text-white px-2 py-0.5 rounded-full">V9 DRAG</span></div>
+</header>
+<div class="max-w-[1440px] mx-auto grid lg:grid-cols-[420px_1fr] gap-6 p-4 lg:p-6">
+<div class="bg-white rounded-xl shadow-sm p-5 space-y-5 max-h-[calc(100vh-80px)] overflow-y-auto">
+<div class="bg-[#FFF4EC] border border-[#FFD6B3] rounded-lg p-3 text-[11px] leading-5"><b class="text-[#FF6B00]">V9 新功能：</b> 1. 左右+上下拼圖 2. 所有文字可拖曳移動</div>
+<section class="space-y-3">
+<h2 class="font-bold text-[13px]">① 圖片 (最多2張)</h2>
+<div class="grid grid-cols-2 gap-3">
+<label class="relative border-2 border-dashed border-zinc-200 rounded-xl h-[90px] flex items-center justify-center cursor-pointer bg-zinc-50 overflow-hidden"><input id="file1" type="file" accept="image/*" class="hidden"><img id="thumb1" class="absolute inset-0 w-full h-full object-cover hidden"><span class="text-[11px] text-zinc-400">圖片 1</span></label>
+<label class="relative border-2 border-dashed border-zinc-200 rounded-xl h-[90px] flex items-center justify-center cursor-pointer bg-zinc-50 overflow-hidden"><input id="file2" type="file" accept="image/*" class="hidden"><img id="thumb2" class="absolute inset-0 w-full h-full object-cover hidden"><span class="text-[11px] text-zinc-400">圖片 2</span></label>
+</div>
+<div class="flex gap-2"><button data-layout="single" class="layout-btn active">單張</button><button data-layout="dual-v" class="layout-btn">左右拼圖</button><button data-layout="dual-h" class="layout-btn">上下拼圖</button></div>
+<div id="splitWrap" class="hidden space-y-1"><div class="flex justify-between text-[11px] text-zinc-500"><span>分割比例</span><span id="splitVal">50%</span></div><input id="splitRatio" type="range" min="20" max="80" value="50" class="w-full"></div>
+</section>
+<section class="space-y-2 border rounded-xl p-3 bg-[#FFFBF5]">
+<h2 class="font-bold text-[13px] flex justify-between">② 粉專名 <span class="text-[10px] font-normal text-zinc-400">可拖曳</span></h2>
+<input id="pageNameInput" type="text" value="馬路野郎" class="w-full border rounded-lg px-3 py-2 text-[13px] font-bold">
+<div class="flex gap-2 items-center text-[11px]"><span>大小</span><input id="pageNameSize" type="range" min="14" max="60" value="26" class="flex-1"><span id="pageNameSizeVal">26px</span><span>顏色</span><input id="pageNameColor" type="color" value="#ffffff" class="w-8 h-8 rounded border"></div>
+<div class="pos-grid text-[11px]"><span>X</span><input id="pageNameX" type="range" min="0" max="1080" value="1052"><span id="pageNameXVal">1052</span><span>Y</span><input id="pageNameY" type="range" min="0" max="200" value="40"><span id="pageNameYVal">40</span></div>
+</section>
+<section class="space-y-3 border border-zinc-100 rounded-xl p-3 bg-[#FFFEF8]">
+<h2 class="font-bold text-[13px] flex justify-between">③ 大標 <span class="text-[10px] font-normal text-zinc-400">可拖曳</span></h2>
+<textarea id="mainTitleInput" rows="2" class="w-full border rounded-lg px-3 py-2 text-[14px] font-black">這煞車也太軟了吧</textarea>
+<div class="flex gap-2 items-center text-[11px]"><span>大小</span><input id="mainTitleSize" type="range" min="24" max="140" value="64" class="flex-1"><span id="mainTitleSizeVal">64px</span><span>文字色</span><input id="mainTitleColor" type="color" value="#FFEB3B" class="w-8 h-8 rounded border"></div>
+<div class="space-y-1"><div class="flex gap-2 items-center text-[11px]"><span>底色</span><input id="mainBgColor" type="color" value="#000000" class="w-8 h-8"><span>透明度</span><input id="mainBgAlpha" type="range" min="0" max="100" value="50" class="flex-1"><span id="mainBgAlphaVal">50%</span></div><div class="flex gap-2 items-center text-[11px]"><span>內距</span><input id="mainBgPad" type="range" min="0" max="48" value="16" class="flex-1"><span id="mainBgPadVal">16px</span><span>圓角</span><input id="mainBgRadius" type="range" min="0" max="32" value="8" class="flex-1"><span id="mainBgRadiusVal">8px</span></div></div>
+<div class="pos-grid text-[11px]"><span>X</span><input id="mainTitleX" type="range" min="0" max="1080" value="540"><span id="mainTitleXVal">540</span><span>Y</span><input id="mainTitleY" type="range" min="0" max="1350" value="1000"><span id="mainTitleYVal">1000</span></div>
+</section>
+<section class="space-y-2 border rounded-xl p-3 bg-[#FAFFFB]">
+<h2 class="font-bold text-[13px] flex justify-between">④ 副標 <span class="text-[10px] font-normal text-zinc-400">可拖曳</span></h2>
+<textarea id="subTitleInput" rows="2" class="w-full border rounded-lg px-3 py-2 text-[13px] font-bold">踩到底還在滑</textarea>
+<div class="flex gap-2 items-center text-[11px]"><span>大小</span><input id="subTitleSize" type="range" min="14" max="72" value="36" class="flex-1"><span id="subTitleSizeVal">36px</span><span>顏色</span><input id="subTitleColor" type="color" value="#ffffff" class="w-8 h-8 rounded border"></div>
+<div class="pos-grid text-[11px]"><span>X</span><input id="subTitleX" type="range" min="0" max="1080" value="540"><span id="subTitleXVal">540</span><span>Y</span><input id="subTitleY" type="range" min="0" max="1350" value="1150"><span id="subTitleYVal">1150</span></div>
+</section>
+<section class="space-y-2 border border-yellow-100 bg-[#FFFEF5] rounded-xl p-3">
+<h2 class="font-bold text-[13px] flex justify-between">⑤ 標籤 <span class="text-[10px] font-normal text-zinc-400">可拖曳</span></h2>
+<input id="tagInput" type="text" value="試駕" class="w-full border rounded-lg px-3 py-2 text-[13px] font-bold">
+<div class="flex gap-2 items-center text-[11px]"><span>大小</span><input id="tagSize" type="range" min="14" max="48" value="22" class="flex-1"><span id="tagSizeVal">22px</span></div>
+<div class="flex gap-2 items-center text-[11px]"><span>底色</span><input id="tagBgColor" type="color" value="#FFEB3B" class="w-8 h-8"><span>文字色</span><input id="tagTextColor" type="color" value="#000000" class="w-8 h-8"></div>
+<div class="pos-grid text-[11px]"><span>X</span><input id="tagX" type="range" min="0" max="1080" value="540"><span id="tagXVal">540</span><span>Y</span><input id="tagY" type="range" min="0" max="1350" value="1280"><span id="tagYVal">1280</span></div>
+</section>
+<section class="space-y-2 border rounded-xl p-3">
+<h2 class="font-bold text-[13px] flex justify-between">⑥ 來源 <span class="text-[10px] font-normal text-zinc-400">可拖曳</span></h2>
+<input id="sourceInput" type="text" value="圖：車主提供" class="w-full border rounded-lg px-3 py-2 text-[12px]">
+<div class="flex gap-2 items-center text-[11px]"><span>大小</span><input id="sourceSize" type="range" min="10" max="28" value="14" class="flex-1"><span id="sourceSizeVal">14px</span><span>顏色</span><input id="sourceColor" type="color" value="#ffffff" class="w-8 h-8 rounded border"></div>
+<div class="pos-grid text-[11px]"><span>X</span><input id="sourceX" type="range" min="0" max="1080" value="1060"><span id="sourceXVal">1060</span><span>Y</span><input id="sourceY" type="range" min="0" max="1350" value="1335"><span id="sourceYVal">1335</span></div>
+</section>
+<div class="flex gap-2"><button id="downloadBtn" class="flex-1 bg-[#FF6B00] text-white font-bold py-2.5 rounded-xl text-[13px]">下載 1080×1350</button><button id="openBtn" class="px-4 border rounded-xl text-[13px]">開新視窗</button></div>
+<div class="flex gap-2 text-[11px]"><button id="clearSave" class="px-3 py-1.5 bg-zinc-100 rounded-full">清除存檔</button><button id="resetPos" class="px-3 py-1.5 bg-zinc-100 rounded-full">重置位置</button><span class="text-zinc-400">直接拖文字</span></div>
+</div>
+<div class="bg-zinc-200 lg:bg-transparent p-3 lg:p-0 flex flex-col items-center"><div class="w-full max-w-[540px] aspect-[1080/1350] bg-black rounded-[12px] overflow-hidden shadow-xl relative"><canvas id="mainCanvas" width="1080" height="1350" class="w-full h-full block touch-none cursor-grab"></canvas></div><p class="text-[11px] text-zinc-400 mt-2">V9：左右+上下拼圖 ‧ 全拖曳</p></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const canvas=$('#mainCanvas'); const ctx=canvas.getContext('2d');
+const els={
+file1:$('#file1'), file2:$('#file2'), thumb1:$('#thumb1'), thumb2:$('#thumb2'),
+splitWrap:$('#splitWrap'), splitRatio:$('#splitRatio'), splitVal:$('#splitVal'),
+pageName:$('#pageNameInput'), pageNameSize:$('#pageNameSize'), pageNameColor:$('#pageNameColor'), pageNameSizeVal:$('#pageNameSizeVal'), pageNameX:$('#pageNameX'), pageNameY:$('#pageNameY'), pageNameXVal:$('#pageNameXVal'), pageNameYVal:$('#pageNameYVal'),
+tag:$('#tagInput'), tagSize:$('#tagSize'), tagSizeVal:$('#tagSizeVal'), tagBgColor:$('#tagBgColor'), tagTextColor:$('#tagTextColor'), tagX:$('#tagX'), tagY:$('#tagY'), tagXVal:$('#tagXVal'), tagYVal:$('#tagYVal'),
+mainTitle:$('#mainTitleInput'), mainTitleSize:$('#mainTitleSize'), mainTitleColor:$('#mainTitleColor'), mainTitleSizeVal:$('#mainTitleSizeVal'), mainBgColor:$('#mainBgColor'), mainBgAlpha:$('#mainBgAlpha'), mainBgAlphaVal:$('#mainBgAlphaVal'), mainBgPad:$('#mainBgPad'), mainBgPadVal:$('#mainBgPadVal'), mainBgRadius:$('#mainBgRadius'), mainBgRadiusVal:$('#mainBgRadiusVal'), mainTitleX:$('#mainTitleX'), mainTitleY:$('#mainTitleY'), mainTitleXVal:$('#mainTitleXVal'), mainTitleYVal:$('#mainTitleYVal'),
+subTitle:$('#subTitleInput'), subTitleSize:$('#subTitleSize'), subTitleColor:$('#subTitleColor'), subTitleSizeVal:$('#subTitleSizeVal'), subTitleX:$('#subTitleX'), subTitleY:$('#subTitleY'), subTitleXVal:$('#subTitleXVal'), subTitleYVal:$('#subTitleYVal'),
+source:$('#sourceInput'), sourceSize:$('#sourceSize'), sourceSizeVal:$('#sourceSizeVal'), sourceColor:$('#sourceColor'), sourceX:$('#sourceX'), sourceY:$('#sourceY'), sourceXVal:$('#sourceXVal'), sourceYVal:$('#sourceYVal'),
+downloadBtn:$('#downloadBtn'), openBtn:$('#openBtn'), clearSave:$('#clearSave'), resetPos:$('#resetPos'), saveStatus:$('#saveStatus')
+};
+let loadedImgs=[null,null];
+let layout='single';
+let splitRatio=50;
+let pos={pageName:{x:1052,y:40}, mainTitle:{x:540,y:1000}, subTitle:{x:540,y:1150}, tag:{x:540,y:1280}, source:{x:1060,y:1335}};
+const STORAGE_KEY='malu-v9-autosave';
+function hexToRgba(hex,a){const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16); return `rgba(${r},${g},${b},${a})`;}
+function loadFile(file,idx){const r=new FileReader(); r.onload=e=>{const img=new Image(); img.onload=()=>{loadedImgs[idx]=img; const thumb=idx===0?els.thumb1:els.thumb2; thumb.src=e.target.result; thumb.classList.remove('hidden'); draw(); saveState();}; img.src=e.target.result;}; r.readAsDataURL(file);}
+els.file1.addEventListener('change',e=>{if(e.target.files[0]) loadFile(e.target.files[0],0);});
+els.file2.addEventListener('change',e=>{if(e.target.files[0]) loadFile(e.target.files[0],1);});
+document.querySelectorAll('[data-layout]').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('[data-layout]').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); layout=btn.dataset.layout; els.splitWrap.classList.toggle('hidden', layout==='single'); draw(); saveState();});});
+els.splitRatio.addEventListener('input',()=>{splitRatio=parseInt(els.splitRatio.value,10); els.splitVal.textContent=splitRatio+'%'; draw(); saveState();});
+function drawImageCover(img,dx,dy,dw,dh){if(!img) return; const ir=img.width/img.height; const dr=dw/dh; let sw,sh,sx,sy; if(ir>dr){sh=img.height; sw=sh*dr; sx=(img.width-sw)/2; sy=0;} else {sw=img.width; sh=sw/dr; sx=0; sy=(img.height-sh)/2;} ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);}
+function wrapText(text,maxW){let lines=[]; let cur=''; for(let ch of text){let test=cur+ch; if(ctx.measureText(test).width>maxW && cur!==''){lines.push(cur); cur=ch;} else cur=test;} if(cur) lines.push(cur); return lines;}
+function drawRoundedRect(x,y,w,h,r){ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.fill();}
+let hitBoxes=[];
+function draw(){
+els.pageNameSizeVal.textContent=els.pageNameSize.value+'px'; els.pageNameXVal.textContent=pos.pageName.x; els.pageNameYVal.textContent=pos.pageName.y;
+els.tagSizeVal.textContent=els.tagSize.value+'px'; els.tagXVal.textContent=pos.tag.x; els.tagYVal.textContent=pos.tag.y;
+els.mainTitleSizeVal.textContent=els.mainTitleSize.value+'px'; els.mainTitleXVal.textContent=pos.mainTitle.x; els.mainTitleYVal.textContent=pos.mainTitle.y;
+els.subTitleSizeVal.textContent=els.subTitleSize.value+'px'; els.subTitleXVal.textContent=pos.subTitle.x; els.subTitleYVal.textContent=pos.subTitle.y;
+els.sourceSizeVal.textContent=els.sourceSize.value+'px'; els.sourceXVal.textContent=pos.source.x; els.sourceYVal.textContent=pos.source.y;
+els.mainBgAlphaVal.textContent=els.mainBgAlpha.value+'%'; els.mainBgPadVal.textContent=els.mainBgPad.value+'px'; els.mainBgRadiusVal.textContent=els.mainBgRadius.value+'px';
+ctx.clearRect(0,0,1080,1350);
+if(!loadedImgs[0] && !loadedImgs[1]){ctx.fillStyle='#222'; ctx.fillRect(0,0,1080,1350); ctx.fillStyle='#666'; ctx.font='700 32px Noto Sans TC'; ctx.textAlign='center'; ctx.fillText('請上傳圖片',540,675); ctx.textAlign='left';}
+else{
+const gap=layout==='single'?0:8;
+if(layout==='single'){const one=loadedImgs[0]||loadedImgs[1]; drawImageCover(one,0,0,1080,1350);}
+else if(layout==='dual-v'){const leftW=(1080-gap)*(splitRatio/100); const rightW=1080-gap-leftW; if(loadedImgs[0]) drawImageCover(loadedImgs[0],0,0,leftW,1350); if(loadedImgs[1]) drawImageCover(loadedImgs[1],leftW+gap,0,rightW,1350);}
+else {const topH=(1350-gap)*(splitRatio/100); const botH=1350-gap-topH; if(loadedImgs[0]) drawImageCover(loadedImgs[0],0,0,1080,topH); if(loadedImgs[1]) drawImageCover(loadedImgs[1],0,topH+gap,1080,botH);}
+}
+const grad=ctx.createLinearGradient(0,500,0,1350); grad.addColorStop(0,'rgba(0,0,0,0)'); grad.addColorStop(0.45,'rgba(0,0,0,0.2)'); grad.addColorStop(0.75,'rgba(0,0,0,0.55)'); grad.addColorStop(1,'rgba(0,0,0,0.82)'); ctx.fillStyle=grad; ctx.fillRect(0,480,1080,870);
+hitBoxes=[];
+if(els.pageName.value.trim()){const sz=parseInt(els.pageNameSize.value,10); ctx.font=`700 ${sz}px Noto Sans TC`; const txt=els.pageName.value.trim(); const tw=ctx.measureText(txt).width; const x=pos.pageName.x; const y=pos.pageName.y; ctx.fillStyle=els.pageNameColor.value; ctx.textAlign='right'; ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2; ctx.fillText(txt,x,y+sz*0.8); ctx.shadowColor='transparent'; ctx.textAlign='left'; hitBoxes.push({id:'pageName', x:x-tw, y:y, w:tw, h:sz*1.2});}
+let mainBlock=null;
+if(els.mainTitle.value.trim()){
+const sz=parseInt(els.mainTitleSize.value,10); ctx.font=`900 ${sz}px Noto Sans TC`; const maxW=1080-64; const lines=wrapText(els.mainTitle.value.trim(), maxW); const lh=sz*1.2; const pad=parseInt(els.mainBgPad.value,10); let maxLineW=0; lines.forEach(l=>{const w=ctx.measureText(l).width; if(w>maxLineW) maxLineW=w;}); const totalTextH=(lines.length-1)*lh+sz; const bgW=maxLineW+pad*2; const bgH=totalTextH+pad*2; let bgX=pos.mainTitle.x - bgW/2; let bgY=pos.mainTitle.y - bgH/2; const alpha=parseInt(els.mainBgAlpha.value,10)/100; if(alpha>0){ctx.fillStyle=hexToRgba(els.mainBgColor.value, alpha); drawRoundedRect(bgX,bgY,bgW,bgH,parseInt(els.mainBgRadius.value,10));} mainBlock={lines,lh,bgX,bgY,bgW,bgH,sz,pad}; hitBoxes.push({id:'mainTitle', x:bgX, y:bgY, w:bgW, h:bgH});}
+if(mainBlock){const {lines,lh,sz,bgY,pad}=mainBlock; let y=bgY+pad+sz*0.85; ctx.textAlign='center'; ctx.font=`900 ${sz}px Noto Sans TC`; for(let line of lines){ctx.strokeStyle='rgba(0,0,0,0.35)'; ctx.lineWidth=sz*0.08; ctx.lineJoin='round'; ctx.strokeText(line,pos.mainTitle.x,y); ctx.fillStyle=els.mainTitleColor.value; ctx.fillText(line,pos.mainTitle.x,y); y+=lh;} ctx.textAlign='left';}
+if(els.subTitle.value.trim()){const sz=parseInt(els.subTitleSize.value,10); ctx.font=`700 ${sz}px Noto Sans TC`; const maxW=1080-64; const lines=wrapText(els.subTitle.value.trim(), maxW); const lh=sz*1.3; const totalH=(lines.length-1)*lh+sz; let maxWLine=0; lines.forEach(l=>{const w=ctx.measureText(l).width; if(w>maxWLine) maxWLine=w;}); let boxX=pos.subTitle.x - maxWLine/2; let boxY=pos.subTitle.y - totalH/2; let y=boxY+sz*0.85; ctx.textAlign='center'; for(let line of lines){ctx.shadowColor='rgba(0,0,0,0.7)'; ctx.shadowBlur=4; ctx.fillStyle=els.subTitleColor.value; ctx.fillText(line,pos.subTitle.x,y); ctx.shadowColor='transparent'; y+=lh;} ctx.textAlign='left'; hitBoxes.push({id:'subTitle', x:boxX-20, y:boxY-10, w:maxWLine+40, h:totalH+20});}
+if(els.tag.value.trim()){const sz=parseInt(els.tagSize.value,10); ctx.font=`900 ${sz}px Noto Sans TC`; const txt=els.tag.value.trim(); const padX=16,padY=8; const tw=ctx.measureText(txt).width; const th=sz; const bgW=tw+padX*2; const bgH=th+padY*2; const x=pos.tag.x - bgW/2; const y=pos.tag.y - bgH/2; ctx.fillStyle=els.tagBgColor.value; drawRoundedRect(x,y,bgW,bgH,6); ctx.fillStyle=els.tagTextColor.value; ctx.textAlign='left'; ctx.fillText(txt,x+padX,y+padY+th*0.82); hitBoxes.push({id:'tag', x, y, w:bgW, h:bgH});}
+if(els.source.value.trim()){const sz=parseInt(els.sourceSize.value,10); ctx.font=`400 ${sz}px Noto Sans TC`; const txt=els.source.value.trim(); const tw=ctx.measureText(txt).width; const x=pos.source.x; const y=pos.source.y; ctx.fillStyle=els.sourceColor.value; ctx.globalAlpha=0.75; ctx.textAlign='right'; ctx.fillText(txt,x,y); ctx.textAlign='left'; ctx.globalAlpha=1; hitBoxes.push({id:'source', x:x-tw-10, y:y-sz, w:tw+20, h:sz+16});}
+}
+let dragging=null; let dragOffset={x:0,y:0};
+function getCanvasPos(e){const rect=canvas.getBoundingClientRect(); const scaleX=1080/rect.width; const scaleY=1350/rect.height; let clientX, clientY; if(e.touches){clientX=e.touches[0].clientX; clientY=e.touches[0].clientY;} else {clientX=e.clientX; clientY=e.clientY;} return {x:(clientX-rect.left)*scaleX, y:(clientY-rect.top)*scaleY};}
+function hitTest(x,y){for(let i=hitBoxes.length-1;i>=0;i--){const b=hitBoxes[i]; if(x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h) return b;} return null;}
+canvas.addEventListener('mousedown', e=>{const p=getCanvasPos(e); const hit=hitTest(p.x,p.y); if(hit){dragging=hit.id; dragOffset.x=p.x-pos[dragging].x; dragOffset.y=p.y-pos[dragging].y; canvas.style.cursor='grabbing'; e.preventDefault();}});
+canvas.addEventListener('mousemove', e=>{if(!dragging) return; const p=getCanvasPos(e); pos[dragging].x=Math.round(p.x-dragOffset.x); pos[dragging].y=Math.round(p.y-dragOffset.y); pos[dragging].x=Math.max(0,Math.min(1080,pos[dragging].x)); pos[dragging].y=Math.max(0,Math.min(1350,pos[dragging].y)); syncPosUI(); draw();});
+canvas.addEventListener('mouseup', ()=>{if(dragging){dragging=null; canvas.style.cursor='grab'; saveState();}});
+canvas.addEventListener('touchstart', e=>{const p=getCanvasPos(e); const hit=hitTest(p.x,p.y); if(hit){dragging=hit.id; dragOffset.x=p.x-pos[dragging].x; dragOffset.y=p.y-pos[dragging].y; e.preventDefault();}}, {passive:false});
+canvas.addEventListener('touchmove', e=>{if(!dragging) return; const p=getCanvasPos(e); pos[dragging].x=Math.round(p.x-dragOffset.x); pos[dragging].y=Math.round(p.y-dragOffset.y); syncPosUI(); draw(); e.preventDefault();}, {passive:false});
+canvas.addEventListener('touchend', ()=>{if(dragging){dragging=null; saveState();}});
+function syncPosUI(){els.pageNameX.value=pos.pageName.x; els.pageNameY.value=pos.pageName.y; els.pageNameXVal.textContent=pos.pageName.x; els.pageNameYVal.textContent=pos.pageName.y; els.mainTitleX.value=pos.mainTitle.x; els.mainTitleY.value=pos.mainTitle.y; els.mainTitleXVal.textContent=pos.mainTitle.x; els.mainTitleYVal.textContent=pos.mainTitle.y; els.subTitleX.value=pos.subTitle.x; els.subTitleY.value=pos.subTitle.y; els.subTitleXVal.textContent=pos.subTitle.x; els.subTitleYVal.textContent=pos.subTitle.y; els.tagX.value=pos.tag.x; els.tagY.value=pos.tag.y; els.tagXVal.textContent=pos.tag.x; els.tagYVal.textContent=pos.tag.y; els.sourceX.value=pos.source.x; els.sourceY.value=pos.source.y; els.sourceXVal.textContent=pos.source.x; els.sourceYVal.textContent=pos.source.y;}
+function saveState(){const data={layout, splitRatio, pos, pageName:els.pageName.value, pageNameSize:els.pageNameSize.value, pageNameColor:els.pageNameColor.value, tag:els.tag.value, tagSize:els.tagSize.value, tagBgColor:els.tagBgColor.value, tagTextColor:els.tagTextColor.value, mainTitle:els.mainTitle.value, mainTitleSize:els.mainTitleSize.value, mainTitleColor:els.mainTitleColor.value, mainBgColor:els.mainBgColor.value, mainBgAlpha:els.mainBgAlpha.value, mainBgPad:els.mainBgPad.value, mainBgRadius:els.mainBgRadius.value, subTitle:els.subTitle.value, subTitleSize:els.subTitleSize.value, subTitleColor:els.subTitleColor.value, source:els.source.value, sourceSize:els.sourceSize.value, sourceColor:els.sourceColor.value}; localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); els.saveStatus.textContent='已自動存檔 ✓'; setTimeout(()=>els.saveStatus.textContent='',1200);}
+function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY); if(!raw) return; const d=JSON.parse(raw); if(d.layout){layout=d.layout; document.querySelectorAll('[data-layout]').forEach(b=>{b.classList.toggle('active', b.dataset.layout===layout);}); if(layout!=='single') els.splitWrap.classList.remove('hidden');} if(d.splitRatio!==undefined){splitRatio=d.splitRatio; els.splitRatio.value=splitRatio;} if(d.pos){pos=d.pos;} if(d.pageName!==undefined) els.pageName.value=d.pageName; if(d.pageNameSize!==undefined) els.pageNameSize.value=d.pageNameSize; if(d.pageNameColor!==undefined) els.pageNameColor.value=d.pageNameColor; if(d.tag!==undefined) els.tag.value=d.tag; if(d.tagSize!==undefined) els.tagSize.value=d.tagSize; if(d.tagBgColor!==undefined) els.tagBgColor.value=d.tagBgColor; if(d.tagTextColor!==undefined) els.tagTextColor.value=d.tagTextColor; if(d.mainTitle!==undefined) els.mainTitle.value=d.mainTitle; if(d.mainTitleSize!==undefined) els.mainTitleSize.value=d.mainTitleSize; if(d.mainTitleColor!==undefined) els.mainTitleColor.value=d.mainTitleColor; if(d.mainBgColor!==undefined) els.mainBgColor.value=d.mainBgColor; if(d.mainBgAlpha!==undefined) els.mainBgAlpha.value=d.mainBgAlpha; if(d.mainBgPad!==undefined) els.mainBgPad.value=d.mainBgPad; if(d.mainBgRadius!==undefined) els.mainBgRadius.value=d.mainBgRadius; if(d.subTitle!==undefined) els.subTitle.value=d.subTitle; if(d.subTitleSize!==undefined) els.subTitleSize.value=d.subTitleSize; if(d.subTitleColor!==undefined) els.subTitleColor.value=d.subTitleColor; if(d.source!==undefined) els.source.value=d.source; if(d.sourceSize!==undefined) els.sourceSize.value=d.sourceSize; if(d.sourceColor!==undefined) els.sourceColor.value=d.sourceColor;}catch(e){}}
+let timer=null; function scheduleDraw(){clearTimeout(timer); timer=setTimeout(()=>{draw(); saveState();},60);}
+['input','change'].forEach(ev=>{Object.values(els).forEach(el=>{if(el && el.addEventListener && el.id!=='file1' && el.id!=='file2' && !el.id.includes('X') && !el.id.includes('Y')) el.addEventListener(ev,scheduleDraw);});});
+[els.pageNameX, els.pageNameY, els.mainTitleX, els.mainTitleY, els.subTitleX, els.subTitleY, els.tagX, els.tagY, els.sourceX, els.sourceY].forEach(el=>{el.addEventListener('input',()=>{const base=el.id.replace('X','').replace('Y',''); if(el.id.includes('X')) pos[base].x=parseInt(el.value,10); else pos[base].y=parseInt(el.value,10); syncPosUI(); draw(); saveState();});});
+els.clearSave.addEventListener('click',()=>{localStorage.removeItem(STORAGE_KEY); alert('存檔已清除'); location.reload();});
+els.resetPos.addEventListener('click',()=>{pos={pageName:{x:1052,y:40}, mainTitle:{x:540,y:1000}, subTitle:{x:540,y:1150}, tag:{x:540,y:1280}, source:{x:1060,y:1335}}; syncPosUI(); draw(); saveState();});
+els.downloadBtn.addEventListener('click',()=>{draw(); const a=document.createElement('a'); a.href=canvas.toDataURL('image/png'); a.download=`malu-v9-${Date.now()}.png`; a.click();});
+els.openBtn.addEventListener('click',()=>{draw(); const w=window.open(); w.document.write(`<img src="${canvas.toDataURL('image/png')}" style="max-width:540px;display:block;margin:auto">`);});
+loadState(); syncPosUI(); draw();
+</script>
+</body>
+</html>
